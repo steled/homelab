@@ -1,7 +1,1 @@
 profile: ambient
-
-# Must stay explicit: KubeOne upgrades Helm releases with ResetThenReuseValues,
-# so simply removing the key keeps the previous release's value (true).
-# The istioOwnedCNIConfig workaround is no longer needed since Istio 1.32.1
-# (istio/istio#60882, fixed by istio/istio#61183).
-istioOwnedCNIConfig: false
