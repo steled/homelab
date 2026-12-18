@@ -13,6 +13,24 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # Only let Renovate propose Kubernetes versions that the pinned KubeOne supports.
+      - name: Limit Kubernetes updates to KubeOne's supported range
+        run: |
+          set -euo pipefail
+          kubeone_version=$(sed -nE 's/^KUBEONE_VERSION[[:space:]]*:?=[[:space:]]*"?([0-9.]+)"?.*/\1/p' Makefile | head -n1)
+          [ -n "$kubeone_version" ] || { echo "::error::KUBEONE_VERSION not found"; exit 1; }
+          max=$(curl -fsSL "https://raw.githubusercontent.com/kubermatic/kubeone/v${kubeone_version}/pkg/apis/kubeone/validation/validation.go" \
+            | sed -nE 's/.*MaximumSupportedVersion = "([0-9]+\.[0-9]+)".*/\1/p')
+          [ -n "$max" ] || { echo "::error::MaximumSupportedVersion not found for KubeOne ${kubeone_version}"; exit 1; }
+          allowed="<1.$(( ${max#*.} + 1 )).0"
+          echo "KubeOne ${kubeone_version} supports up to Kubernetes ${max} -> allowedVersions ${allowed}"
+          jq --arg allowed "$allowed" '.packageRules += [{
+              matchDepNames: ["kubernetes"],
+              matchDatasources: ["github-releases"],
+              allowedVersions: $allowed
+            }]' .github/renovate-config.json > "$RUNNER_TEMP/renovate-config.json"
+          mv "$RUNNER_TEMP/renovate-config.json" .github/renovate-config.json
+
       - name: Renovate Bot GitHub Action
         uses: renovatebot/github-action@v48.0.3
         env:
