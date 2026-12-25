@@ -32,7 +32,7 @@ jobs:
           mv "$RUNNER_TEMP/renovate-config.json" .github/renovate-config.json
 
       - name: Renovate Bot GitHub Action
-        uses: renovatebot/github-action@v48.0.3
+        uses: renovatebot/github-action@v48.0.4
         env:
           LOG_LEVEL: 'debug'
         with:
