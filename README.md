@@ -1,4 +1,4 @@
-![renovate workflow](https://github.com/steled/homelab/actions/workflows/renovate.yaml/badge.svg)
+![renovate workflow](https://github.com/steled/homelab/actions/workflows/renovate.yml/badge.svg)
 
 # homelab
 
